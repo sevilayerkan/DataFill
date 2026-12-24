@@ -31,6 +31,12 @@ describe("AppMenu hamburger navigation", () => {
     expect(within(dialog).getByRole("button", { name: /Counter/ })).toBeInTheDocument()
     expect(within(dialog).getByRole("button", { name: /Dataset/ })).toBeInTheDocument()
 
+    // One role query for the whole dialog: 31 separate getByRole lookups are
+    // slow enough in jsdom to time out on CI runners with coverage enabled.
+    const buttonNames = new Set(
+      within(dialog).getAllByRole("button").map((b) => b.textContent?.trim()),
+    )
+
     // All 26 fake-data generators
     const generators = [
       "Full Name", "Email", "Address", "Password", "Phone", "UUID", "Date",
@@ -40,13 +46,13 @@ describe("AppMenu hamburger navigation", () => {
       "Hash (SHA-256)", "Barcode (EAN-13)", "Boolean", "Lorem sentence", "Lorem paragraph",
     ]
     for (const name of generators) {
-      expect(within(dialog).getByRole("button", { name })).toBeInTheDocument()
+      expect(buttonNames).toContain(name)
     }
 
     // All 5 text tools
     const tools = ["Case converter", "Sort / Dedupe lines", "Trim whitespace", "Base64", "Diff"]
     for (const name of tools) {
-      expect(within(dialog).getByRole("button", { name })).toBeInTheDocument()
+      expect(buttonNames).toContain(name)
     }
   })
 

@@ -16,6 +16,8 @@ export default defineConfig({
     include: ["__tests__/**/*.test.{ts,tsx}", "**/*.{test,spec}.{ts,tsx}"],
     exclude: ["node_modules", ".next"],
     css: false,
+    // CI runners are slower than dev machines, more so with coverage on.
+    testTimeout: 15000,
     coverage: {
       provider: "v8",
       reporter: ["text", "json-summary"],
