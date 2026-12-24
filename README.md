@@ -38,6 +38,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 In production (GitHub Pages), the deploy workflow sets `NEXT_PUBLIC_SITE_URL=https://sevilayerkan.github.io/DataFill`.
 
+`GITHUB_PAGES=true` turns on the `/DataFill` base path. It is defined once in `next.config.mjs` and exposed to app code as `NEXT_PUBLIC_BASE_PATH` (read by `lib/base-path.ts`).
+
 ## Other commands
 
 | Command | Description |
@@ -45,6 +47,8 @@ In production (GitHub Pages), the deploy workflow sets `NEXT_PUBLIC_SITE_URL=htt
 | `pnpm build` | Production static export (writes to `out/`) |
 | `pnpm start` | Serve the `out/` folder after a build |
 | `pnpm lint` | ESLint |
+| `pnpm typecheck` | TypeScript check |
+| `pnpm test` | Unit tests (Vitest) |
 
 If you prefer not to use pnpm, `npm install` and `npm run dev` work too.
 
@@ -71,6 +75,23 @@ pnpm approve-builds sharp
 - Email, name, address, phone number, and password generation
 - Light / dark theme
 - English / Turkish language support
+- Per-tool landing pages (`/word-counter/`, `/password-generator/`, `/tr/kelime-sayaci/`, …) with their own title, description, canonical URL and hreflang links
+
+## Landing pages and SEO
+
+Landing pages are defined in one place: `lib/pages.ts` (`LANDING_PAGES`). Each entry picks the tab / tool the app opens on, plus its title and description. Adding an entry automatically:
+
+- builds the static page (`app/[tool]/page.tsx` for English, `app/tr/[tool]/page.tsx` for Turkish),
+- adds it to `sitemap.xml` and `llms.txt` (generated from `lib/llms.ts`),
+- emits hreflang links when `alternate` points at the same tool in the other language.
+
+Icons live in `public/` (`favicon.ico`, `icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-icon.png`); the social preview image is `public/og.png`.
+
+## CI and deploy
+
+- `.github/workflows/ci.yml` runs lint, typecheck, tests and a build on pull requests.
+- `.github/workflows/pages.yml` runs the same CI first on every push to `main`, and deploys to GitHub Pages only if it passes.
+- Dependabot (`.github/dependabot.yml`) opens weekly dependency and monthly GitHub Actions update PRs.
 
 ## Project structure
 
@@ -81,9 +102,13 @@ datafill/
 ├── app/                         # Pages and shell
 │   ├── layout.tsx               # HTML shell, font, metadata (tab title)
 │   ├── page.tsx                 # Home page → DataFillUI
-│   └── globals.css
+│   ├── [tool]/page.tsx          # English landing pages (from lib/pages.ts)
+│   ├── tr/                      # Turkish home and landing pages
+│   ├── sitemap.ts, robots.ts, manifest.ts
+│   └── llms.txt/route.ts        # Generated llms.txt
 ├── components/                  # UI
 │   ├── DataFillUI.tsx           # Main screen (tabs, theme, generate)
+│   ├── LandingPageView.tsx      # Landing page shell (JSON-LD, H1)
 │   ├── EmailGenerator.tsx
 │   ├── NameGenerator.tsx
 │   ├── AddressGenerator.tsx
@@ -94,7 +119,7 @@ datafill/
 ├── data/en and data/tr         # Name, email, address lists
 ├── locales/                     # en.json / tr.json — on-screen strings
 ├── hooks/                       # useTranslation, toast, etc.
-├── lib/utils.ts                 # className merging (cn)
+├── lib/                         # Pure logic (pages, random, text tools, export, links, …)
 ├── public/                      # Static files (icons, svg)
 ├── package.json                 # Package name and scripts
 └── README.md

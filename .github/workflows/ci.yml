@@ -1,9 +1,12 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  # main is covered by the Pages workflow, which runs this file first.
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   ci:
