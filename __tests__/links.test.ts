@@ -3,7 +3,7 @@ import { COFFEE_URL, GITHUB_URL, supportMailto } from "../lib/links"
 
 describe("links", () => {
   it("points GitHub at the project repository", () => {
-    expect(GITHUB_URL).toBe("https://github.com/sevilayerkan/datafill")
+    expect(GITHUB_URL).toBe("https://github.com/sevilayerkan/DataFill")
   })
 
   it("uses https for the coffee link", () => {

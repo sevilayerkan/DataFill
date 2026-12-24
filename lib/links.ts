@@ -1,5 +1,5 @@
 /** External links shown in the UI. Single source so they never drift apart. */
-export const GITHUB_URL = "https://github.com/sevilayerkan/datafill"
+export const GITHUB_URL = "https://github.com/sevilayerkan/DataFill"
 export const COFFEE_URL = "https://buymeacoffee.com/notdepressedeveloper"
 
 // Stored in parts so the address is not a plain `mailto:` in the static HTML
