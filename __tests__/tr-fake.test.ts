@@ -8,7 +8,7 @@ import {
   generateVkn,
   TR_MOBILE_PREFIXES,
 } from "../lib/tr-fake"
-import { generateAddressValue, generateEmailAddress, generatePhoneValue, generateUsername } from "../components/MiscGenerator"
+import { generateAddressValue, generateEmailAddress, generatePhoneValue, generateUsername } from "../lib/misc-data"
 import { generateNationalNumber, getPhoneCountry } from "../data/phone-data"
 
 /** Deterministic LCG for injected-source tests. */

@@ -9,7 +9,7 @@ import {
   PERSONA_FIELDS,
   type Persona,
 } from "../components/DatasetBuilder"
-import { buildEmailLocal, buildUsernameHandle, pickPersonaIdentity } from "../components/MiscGenerator"
+import { buildEmailLocal, buildUsernameHandle, pickPersonaIdentity } from "../lib/misc-data"
 
 function lcg(seed: number) {
   let s = seed >>> 0

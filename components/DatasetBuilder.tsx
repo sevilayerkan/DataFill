@@ -14,7 +14,7 @@ import {
   takeUnique,
   passwordPool,
   uniquePasswords,
-} from "@/components/MiscGenerator"
+} from "@/lib/misc-data"
 import { emailData as enEmailData } from "@/data/en/email-data"
 import { emailData as trEmailData } from "@/data/tr/email-data"
 import { copyTextToClipboard } from "@/lib/clipboard"

@@ -34,7 +34,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { useTranslation, type Language } from "@/hooks/useTranslation"
 import type { ToolId } from "@/lib/text-tools"
-import type { DataType as MiscDataType } from "@/components/MiscGenerator"
+import type { DataType as MiscDataType } from "@/lib/misc-data"
 
 export type MainTab = "generate" | "counter" | "misc" | "dataset" | "tools"
 

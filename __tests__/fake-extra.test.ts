@@ -24,7 +24,7 @@ import {
   generateLoremSentence,
   LOREM_WORDS_TR,
 } from "../lib/lorem";
-import { buildMiscValues } from "../components/MiscGenerator";
+import { buildMiscValues } from "../lib/misc-data";
 import { buildPersona } from "../components/DatasetBuilder";
 
 function lcg(seed: number) {

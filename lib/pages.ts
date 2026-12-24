@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import type { Language } from "@/hooks/useTranslation"
 import type { MainTab } from "@/components/AppMenu"
-import type { DataType as MiscDataType } from "@/components/MiscGenerator"
+import type { DataType as MiscDataType } from "@/lib/misc-data"
 import type { ToolId } from "@/lib/text-tools"
 
 /**

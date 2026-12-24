@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { render, screen, fireEvent } from "@testing-library/react"
 import "@testing-library/jest-dom"
-import { MiscGenerator, datePool, fullNamePool, takeUnique, parseMiscUrlParams, buildMiscUrlParams, buildMiscValues } from "../components/MiscGenerator"
+import { MiscGenerator } from "../components/MiscGenerator"
+import { datePool, fullNamePool, takeUnique, parseMiscUrlParams, buildMiscUrlParams, buildMiscValues } from "../lib/misc-data"
 import { nameData as enNameData } from "../data/en/name-data"
 import { nameData as trNameData } from "../data/tr/name-data"
 

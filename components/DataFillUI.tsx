@@ -11,7 +11,8 @@ import { Moon, Sun, Coffee, Github, Settings, Check, Info, Mail } from "lucide-r
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Checkbox } from "@/components/ui/checkbox"
 import { AboutPanel } from "./AboutPanel"
-import { MiscGenerator, type DataType as MiscDataType } from "./MiscGenerator"
+import { MiscGenerator } from "./MiscGenerator"
+import { parseMiscUrlParams, type DataType as MiscDataType } from "@/lib/misc-data"
 import { DatasetBuilder } from "./DatasetBuilder"
 import { TextTools } from "./TextTools"
 import { AppMenu, type MainTab } from "./AppMenu"
@@ -21,7 +22,6 @@ import { getTextStats } from "@/lib/text-stats"
 import { parseNumericDraft } from "@/lib/numeric-input"
 import { copyTextToClipboard } from "@/lib/clipboard"
 import { useTheme } from "next-themes"
-import { parseMiscUrlParams } from "@/components/MiscGenerator"
 import { parseToolsUrlParams, TOOL_IDS, type ToolId } from "@/lib/text-tools"
 import { COFFEE_URL, GITHUB_URL, supportMailto } from "@/lib/links"
 
@@ -511,7 +511,7 @@ export default function DataFillUI({
             >
               <Info className="h-3.5 w-3.5" aria-hidden="true" /> {t("about")}
             </button>
-            <a href={COFFEE_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-foreground" aria-label="Buy me a coffee"><Coffee className="h-3.5 w-3.5" aria-hidden="true" /> Coffee</a>
+            <a href={COFFEE_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-foreground" aria-label={t("buyMeACoffee")}><Coffee className="h-3.5 w-3.5" aria-hidden="true" /> Coffee</a>
             <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-foreground" aria-label="GitHub"><Github className="h-3.5 w-3.5" aria-hidden="true" /> GitHub</a>
             <button type="button" onClick={() => { window.location.href = supportMailto() }} className="flex items-center gap-1 hover:text-foreground" aria-label={t("support")}><Mail className="h-3.5 w-3.5" aria-hidden="true" /> {t("support")}</button>
           </div>

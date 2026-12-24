@@ -4,7 +4,7 @@ import {
   fullNamePool,
   passwordPool,
   sampleUnique,
-} from "../components/MiscGenerator"
+} from "../lib/misc-data"
 
 function lcg(seed: number) {
   let s = seed >>> 0

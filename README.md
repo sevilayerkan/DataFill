@@ -85,11 +85,13 @@ Landing pages are defined in one place: `lib/pages.ts` (`LANDING_PAGES`). Each e
 - adds it to `sitemap.xml` and `llms.txt` (generated from `lib/llms.ts`),
 - emits hreflang links when `alternate` points at the same tool in the other language.
 
+Turkish pages get `<html lang="tr">` in the exported HTML from `scripts/set-html-lang.mjs`, which `pnpm build` runs after `next build`.
+
 Icons live in `public/` (`favicon.ico`, `icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-icon.png`); the social preview image is `public/og.png`.
 
 ## CI and deploy
 
-- `.github/workflows/ci.yml` runs lint, typecheck, tests and a build on pull requests.
+- `.github/workflows/ci.yml` runs lint, typecheck, tests (with the coverage thresholds from `vitest.config.ts`) and a build on pull requests.
 - `.github/workflows/pages.yml` runs the same CI first on every push to `main`, and deploys to GitHub Pages only if it passes.
 - Dependabot (`.github/dependabot.yml`) opens weekly dependency and monthly GitHub Actions update PRs.
 
@@ -109,12 +111,10 @@ datafill/
 ├── components/                  # UI
 │   ├── DataFillUI.tsx           # Main screen (tabs, theme, generate)
 │   ├── LandingPageView.tsx      # Landing page shell (JSON-LD, H1)
-│   ├── EmailGenerator.tsx
-│   ├── NameGenerator.tsx
-│   ├── AddressGenerator.tsx
-│   ├── PhoneNumberGenerator.tsx
-│   ├── PasswordGenerator.tsx
-│   ├── MiscGenerator.tsx
+│   ├── MiscGenerator.tsx        # Fake data UI (logic lives in lib/misc-data.ts)
+│   ├── DatasetBuilder.tsx       # Multi-field dataset export
+│   ├── TextTools.tsx            # Case, lines, whitespace, Base64, diff
+│   ├── AppMenu.tsx, AboutPanel.tsx
 │   └── ui/                      # shadcn components (button, tab, input)
 ├── data/en and data/tr         # Name, email, address lists
 ├── locales/                     # en.json / tr.json — on-screen strings

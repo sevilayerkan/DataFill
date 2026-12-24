@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest"
 import { randomInt, randomUUID } from "../lib/random"
-import { generateTCKN, takeUnique } from "../components/MiscGenerator"
+import { generateTCKN, takeUnique } from "../lib/misc-data"
 import { generatePhoneNumber, getPhoneCountry } from "../data/phone-data"
 
 /** Deterministic LCG for injected-source tests. */
