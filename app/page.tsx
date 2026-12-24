@@ -1,6 +1,15 @@
+import type { Metadata } from "next";
 import DataFillUI from "@/components/DataFillUI";
+import { HOME_LANGUAGES } from "@/lib/pages";
 import { aboutFaqs } from "@/lib/about";
 import { siteUrl } from "@/lib/site";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+    languages: HOME_LANGUAGES,
+  },
+};
 
 const webAppJsonLd = {
   "@context": "https://schema.org",

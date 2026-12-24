@@ -1,3 +1,5 @@
+import { randomInt, type RandomSource } from "./random"
+
 export const LOREM_BASE =
   "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. "
 
@@ -77,11 +79,9 @@ function capitalize(word: string): string {
   return word[0].toUpperCase() + word.slice(1)
 }
 
-type RandomSource = () => number
-
 function pickWord(pool: readonly string[], rand?: RandomSource): string {
   if (rand) return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))]
-  return pool[Math.floor(Math.random() * pool.length)]
+  return pool[randomInt(pool.length)]
 }
 
 /**
@@ -90,7 +90,7 @@ function pickWord(pool: readonly string[], rand?: RandomSource): string {
  */
 export function generateLoremSentence(language: LoremLanguage = "en", rand?: RandomSource): string {
   const pool = language === "tr" ? LOREM_WORDS_TR : LOREM_WORDS_EN
-  const span = rand ? Math.floor(rand() * 9) : Math.floor(Math.random() * 9)
+  const span = rand ? Math.floor(rand() * 9) : randomInt(9)
   const count = 6 + Math.min(8, Math.max(0, span)) // 6–14 words
   const words = Array.from({ length: count }, () => pickWord(pool, rand))
   words[0] = capitalize(words[0])
@@ -102,7 +102,7 @@ export function generateLoremSentence(language: LoremLanguage = "en", rand?: Ran
  * Language-aware (`tr` = Türkçe lorem).
  */
 export function generateLoremParagraph(language: LoremLanguage = "en", rand?: RandomSource): string {
-  const span = rand ? Math.floor(rand() * 4) : Math.floor(Math.random() * 4)
+  const span = rand ? Math.floor(rand() * 4) : randomInt(4)
   const count = 3 + Math.min(3, Math.max(0, span)) // 3–6 sentences
   return Array.from({ length: count }, () => generateLoremSentence(language, rand)).join(" ")
 }

@@ -1,5 +1,8 @@
+// Project Pages URL: https://sevilayerkan.github.io/DataFill/
+// Single source for the base path: exposed to app code as NEXT_PUBLIC_BASE_PATH
+// (read by lib/base-path.ts) so asset URLs and routing never drift apart.
 const repoName = "DataFill";
-const isGithubPages = process.env.GITHUB_PAGES === "true";
+const basePath = process.env.GITHUB_PAGES === "true" ? `/${repoName}` : "";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -9,8 +12,10 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  // Project Pages URL: https://sevilayerkan.github.io/DataFill/
-  ...(isGithubPages ? { basePath: `/${repoName}` } : {}),
+  env: {
+    NEXT_PUBLIC_BASE_PATH: basePath,
+  },
+  ...(basePath ? { basePath } : {}),
 };
 
-export default nextConfig
+export default nextConfig;

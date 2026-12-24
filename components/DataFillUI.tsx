@@ -15,7 +15,7 @@ import { MiscGenerator, type DataType as MiscDataType } from "./MiscGenerator"
 import { DatasetBuilder } from "./DatasetBuilder"
 import { TextTools } from "./TextTools"
 import { AppMenu, type MainTab } from "./AppMenu"
-import { useTranslation } from "@/hooks/useTranslation"
+import { useTranslation, type Language } from "@/hooks/useTranslation"
 import { LOREM_MAX_LENGTH, LOREM_MIN_LENGTH, clampLoremLength, generateLoremText } from "@/lib/lorem"
 import { getTextStats } from "@/lib/text-stats"
 import { parseNumericDraft } from "@/lib/numeric-input"
@@ -23,10 +23,25 @@ import { copyTextToClipboard } from "@/lib/clipboard"
 import { useTheme } from "next-themes"
 import { parseMiscUrlParams } from "@/components/MiscGenerator"
 import { parseToolsUrlParams, TOOL_IDS, type ToolId } from "@/lib/text-tools"
+import { COFFEE_URL, GITHUB_URL, supportMailto } from "@/lib/links"
 
 const LANGUAGE_STORAGE_KEY = "datafill-language"
 
-export default function DataFillUI() {
+export interface DataFillUIProps {
+  /** Route language (landing pages). Wins over the stored preference. */
+  initialLanguage?: Language
+  /** Tab opened by a landing page; also the "clean URL" tab (no `?tab=`). */
+  initialTab?: MainTab
+  initialMiscType?: MiscDataType
+  initialTool?: ToolId
+}
+
+export default function DataFillUI({
+  initialLanguage,
+  initialTab = "generate",
+  initialMiscType = "fullName",
+  initialTool = "case",
+}: DataFillUIProps = {}) {
   const { theme, setTheme, resolvedTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
   const [generatedText, setGeneratedText] = useState("")
@@ -42,10 +57,14 @@ export default function DataFillUI() {
   const [notificationMessage, setNotificationMessage] = useState("")
   const [removeSpaces, setRemoveSpaces] = useState(false)
   const [removeSpecialChars, setRemoveSpecialChars] = useState(false)
-  const [language, setLanguage] = useState<"en" | "tr">("en")
-  const [activeTab, setActiveTab] = useState<"generate" | "counter" | "misc" | "dataset" | "tools">("generate")
-  const [miscType, setMiscType] = useState<MiscDataType>("fullName")
-  const [activeTool, setActiveTool] = useState<ToolId>("case")
+  const [language, setLanguage] = useState<Language>(initialLanguage ?? "en")
+  // True once the user picks a language in Settings. Route-pinned pages only
+  // persist an explicit choice, so visiting `/tr/...` doesn't flip the
+  // language of other pages.
+  const languageChosenRef = useRef(false)
+  const [activeTab, setActiveTab] = useState<MainTab>(initialTab)
+  const [miscType, setMiscType] = useState<MiscDataType>(initialMiscType)
+  const [activeTool, setActiveTool] = useState<ToolId>(initialTool)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const settingsButtonRef = useRef<HTMLButtonElement>(null)
@@ -127,21 +146,24 @@ export default function DataFillUI() {
       const toolKeys = ["tool"] as const
       if (activeTab === "generate" || activeTab === "counter" || activeTab === "dataset") {
         for (const k of [...miscKeys, ...toolKeys]) params.delete(k)
-        // Default tabs keep URL clean: `/` instead of `?tab=generate`
-        if (activeTab === "generate") params.delete("tab")
       } else if (activeTab === "misc") {
         for (const k of toolKeys) params.delete(k)
       } else if (activeTab === "tools") {
         for (const k of miscKeys) params.delete(k)
       }
+      // The page's own tab keeps the URL clean: `/` instead of `?tab=generate`,
+      // `/word-counter/` instead of `/word-counter/?tab=counter`.
+      if (activeTab === initialTab) params.delete("tab")
       const qs = params.toString()
       window.history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname)
     } catch {
       // ignore
     }
-  }, [activeTab, mounted])
+  }, [activeTab, mounted, initialTab])
 
   useEffect(() => {
+    // Landing pages (`/word-counter/`, `/tr/...`) pin their route language.
+    if (initialLanguage) return
     try {
       const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY)
       if (stored === "en" || stored === "tr") {
@@ -151,17 +173,18 @@ export default function DataFillUI() {
     } catch {
       // localStorage may be unavailable (private mode); fall back to default.
     }
-  }, [])
+  }, [initialLanguage])
 
   useEffect(() => {
     if (!mounted) return
     document.documentElement.lang = language
+    if (initialLanguage && !languageChosenRef.current) return
     try {
       window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language)
     } catch {
       // Ignore persistence failures.
     }
-  }, [language, mounted])
+  }, [language, mounted, initialLanguage])
 
   useEffect(() => {
     if (!settingsOpen) return
@@ -281,16 +304,16 @@ export default function DataFillUI() {
             onNavigateTool={goToTool}
           />
           <a href="#main-content" className="flex items-center gap-2" aria-label={t("textTools")}>
-            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">T</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground" aria-hidden="true">D</span>
             <span className="font-semibold tracking-tight">{t("textTools")}</span>
           </a>
         </div>
         <nav aria-label={t("primaryNavigation")} className="hidden items-center gap-1 sm:flex">
-          <button type="button" onClick={() => setActiveTab("generate")} aria-current={activeTab === "generate" ? "page" : undefined} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">{t("generate")}</button>
-          <button type="button" onClick={() => setActiveTab("counter")} aria-current={activeTab === "counter" ? "page" : undefined} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">{t("counter")}</button>
-          <button type="button" onClick={() => setActiveTab("misc")} aria-current={activeTab === "misc" ? "page" : undefined} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">{t("misc")}</button>
-          <button type="button" onClick={() => setActiveTab("dataset")} aria-current={activeTab === "dataset" ? "page" : undefined} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">{t("dataset")}</button>
-          <button type="button" onClick={() => setActiveTab("tools")} aria-current={activeTab === "tools" ? "page" : undefined} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">{t("tools")}</button>
+          <button type="button" onClick={() => setActiveTab("generate")} aria-pressed={activeTab === "generate"} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">{t("generate")}</button>
+          <button type="button" onClick={() => setActiveTab("counter")} aria-pressed={activeTab === "counter"} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">{t("counter")}</button>
+          <button type="button" onClick={() => setActiveTab("misc")} aria-pressed={activeTab === "misc"} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">{t("misc")}</button>
+          <button type="button" onClick={() => setActiveTab("dataset")} aria-pressed={activeTab === "dataset"} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">{t("dataset")}</button>
+          <button type="button" onClick={() => setActiveTab("tools")} aria-pressed={activeTab === "tools"} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">{t("tools")}</button>
         </nav>
         <div className="flex items-center gap-2">
           <Sun className="h-4 w-4" aria-hidden="true" />
@@ -327,6 +350,7 @@ export default function DataFillUI() {
                     role="menuitemradio"
                     aria-checked={language === option.code}
                     onClick={() => {
+                      languageChosenRef.current = true
                       setLanguage(option.code)
                       setSettingsOpen(false)
                     }}
@@ -435,7 +459,7 @@ export default function DataFillUI() {
           </Button>
           <div className="flex justify-between items-center mt-4">
             <a
-              href="https://buymeacoffee.com/notdepressedeveloper"
+              href={COFFEE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center space-x-2 text-sm text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
@@ -444,7 +468,7 @@ export default function DataFillUI() {
               <span>{t("buyMeACoffee")}</span>
             </a>
             <a
-              href="https://github.com/sevilayerkan/test-string-extention"
+              href={GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center space-x-2 text-sm text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
@@ -487,9 +511,9 @@ export default function DataFillUI() {
             >
               <Info className="h-3.5 w-3.5" aria-hidden="true" /> {t("about")}
             </button>
-            <a href="https://buymeacoffee.com/notdepressedeveloper" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-foreground" aria-label="Buy me a coffee"><Coffee className="h-3.5 w-3.5" aria-hidden="true" /> Coffee</a>
-            <a href="https://github.com/sevilayerkan/test-string-extention" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-foreground" aria-label="GitHub"><Github className="h-3.5 w-3.5" aria-hidden="true" /> GitHub</a>
-            <a href="mailto:notdepressedeveloper@gmail.com" className="flex items-center gap-1 hover:text-foreground" aria-label={t("support")}><Mail className="h-3.5 w-3.5" aria-hidden="true" /> {t("support")}</a>
+            <a href={COFFEE_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-foreground" aria-label="Buy me a coffee"><Coffee className="h-3.5 w-3.5" aria-hidden="true" /> Coffee</a>
+            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-foreground" aria-label="GitHub"><Github className="h-3.5 w-3.5" aria-hidden="true" /> GitHub</a>
+            <button type="button" onClick={() => { window.location.href = supportMailto() }} className="flex items-center gap-1 hover:text-foreground" aria-label={t("support")}><Mail className="h-3.5 w-3.5" aria-hidden="true" /> {t("support")}</button>
           </div>
         </div>
         {aboutOpen && (

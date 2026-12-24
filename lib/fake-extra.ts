@@ -228,8 +228,9 @@ export function generateMac(rand?: RandomSource): string {
 
 /** Random `lat, lng` with 6 decimals, e.g. `41.008240, 28.978359`. */
 export function generateCoordinates(rand?: RandomSource): string {
-  const lat = (rand ? rand() * 180 - 90 : Math.random() * 180 - 90).toFixed(6);
-  const lng = (rand ? rand() * 360 - 180 : Math.random() * 360 - 180).toFixed(6);
+  // Crypto path draws whole micro-degrees, matching the 6-decimal output.
+  const lat = (rand ? rand() * 180 - 90 : randomInt(180_000_000) / 1e6 - 90).toFixed(6);
+  const lng = (rand ? rand() * 360 - 180 : randomInt(360_000_000) / 1e6 - 180).toFixed(6);
   return `${lat}, ${lng}`;
 }
 

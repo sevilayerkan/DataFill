@@ -3,15 +3,14 @@ import { Inter } from "next/font/google";
 import "@/styles/globals.css";
 import { basePath } from "@/lib/base-path";
 import { siteUrl } from "@/lib/site";
+import { HOME_DESCRIPTION, HOME_TITLE, OG_IMAGE } from "@/lib/pages";
 import { ThemeProvider } from "@/components/theme-provider";
 
 const inter = Inter({ subsets: ["latin", "latin-ext"] });
 
 const brand = "DataFill";
-const title =
-  "DataFill – Free Lorem Ipsum Generator, Word Counter & Fake Data Tools";
-const description =
-  "Free online text toolkit: lorem ipsum generator, character & word counter, case converter, password generator, and fake name, email, address & phone data. No sign-up, works in English and Turkish.";
+const title = HOME_TITLE;
+const description = HOME_DESCRIPTION;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -55,19 +54,8 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
+      { url: `${basePath}/favicon.ico`, sizes: "48x48" },
       { url: `${basePath}/icon.svg`, type: "image/svg+xml" },
-      {
-        url: `${basePath}/icon-light-32x32.png`,
-        sizes: "32x32",
-        type: "image/png",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        url: `${basePath}/icon-dark-32x32.png`,
-        sizes: "32x32",
-        type: "image/png",
-        media: "(prefers-color-scheme: dark)",
-      },
     ],
     apple: [{ url: `${basePath}/apple-icon.png`, sizes: "180x180", type: "image/png" }],
   },
@@ -79,20 +67,13 @@ export const metadata: Metadata = {
     url: "/",
     title,
     description,
-    images: [
-      {
-        url: "/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: title,
-      },
-    ],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/opengraph-image"],
+    images: [OG_IMAGE.url],
   },
 };
 
@@ -104,6 +85,21 @@ export const viewport: Viewport = {
   ],
 };
 
+// GitHub Pages cannot send headers, so the policy ships as a <meta> tag.
+// 'unsafe-inline' is required by Next's inline hydration and theme scripts.
+// Production only: the dev server relies on eval for hot reloading.
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
 export default function RootLayout({
   children,
 }: {
@@ -111,7 +107,18 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning className="bg-background">
+      <head>
+        {process.env.NODE_ENV === "production" && (
+          <meta httpEquiv="Content-Security-Policy" content={contentSecurityPolicy} />
+        )}
+      </head>
       <body className={inter.className}>
+        <noscript>
+          <p className="p-4 text-center text-sm">
+            DataFill runs entirely in your browser and needs JavaScript to work.
+            Please enable JavaScript and reload the page.
+          </p>
+        </noscript>
         <ThemeProvider>
         <a
           href="#main-content"

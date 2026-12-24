@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { randomInt } from "@/lib/random"
 import { useTranslation } from "@/hooks/useTranslation"
 import { copyTextToClipboard } from "@/lib/clipboard"
 import { addressData as enAddressData } from "@/data/en/address-data"
@@ -22,7 +23,7 @@ export function AddressGenerator({ language, onCopy }: AddressGeneratorProps) {
       if (language === "tr") {
         const fullAddresses = (trAddressData as { fullAddresses?: string[] }).fullAddresses
         if (fullAddresses && fullAddresses.length > 0) {
-          const picked = fullAddresses[Math.floor(Math.random() * fullAddresses.length)]
+          const picked = fullAddresses[randomInt(fullAddresses.length)]
           setAddress(picked)
           return
         }
@@ -30,21 +31,21 @@ export function AddressGenerator({ language, onCopy }: AddressGeneratorProps) {
         // Fallback: JSON boşsa parça parça Türkçe formatında üret
         const { streets, cities } = trAddressData
         const districts = (trAddressData as { districts?: string[] }).districts ?? cities
-        const number = Math.floor(Math.random() * 200) + 1
-        const street = streets[Math.floor(Math.random() * streets.length)]
-        const district = districts[Math.floor(Math.random() * districts.length)]
-        const city = cities[Math.floor(Math.random() * cities.length)]
+        const number = randomInt(200) + 1
+        const street = streets[randomInt(streets.length)]
+        const district = districts[randomInt(districts.length)]
+        const city = cities[randomInt(cities.length)]
         setAddress(`${street} No: ${number}, ${district}, ${city}`)
         return
       }
 
       const { streets, cities, states } = enAddressData
 
-      const number = Math.floor(Math.random() * 1000) + 1
-      const street = streets[Math.floor(Math.random() * streets.length)]
-      const city = cities[Math.floor(Math.random() * cities.length)]
-      const state = states[Math.floor(Math.random() * states.length)]
-      const zip = Math.floor(Math.random() * 90000) + 10000
+      const number = randomInt(1000) + 1
+      const street = streets[randomInt(streets.length)]
+      const city = cities[randomInt(cities.length)]
+      const state = states[randomInt(states.length)]
+      const zip = randomInt(90000) + 10000
 
       setAddress(`${number} ${street}\n${city}, ${state} ${zip}`)
     } catch (error) {

@@ -1,12 +1,17 @@
-# DataFill
+import { LANDING_PAGES, pagePath } from "@/lib/pages"
+import { siteUrl } from "@/lib/site"
+
+/** Built at export time so the URLs always follow `NEXT_PUBLIC_SITE_URL`. */
+export function buildLlmsTxt(baseUrl: string = siteUrl): string {
+  return `# DataFill
 
 > Free online text toolkit: lorem ipsum generation, character / word / line
 > counter, case conversion, Base64 and text diff, plus fake name, email,
 > address, phone and password generation. No sign-up, runs locally in the
 > browser. Available in English and Turkish.
 
-- Homepage: https://datafill.vercel.app/
-- Sitemap: https://datafill.vercel.app/sitemap.xml
+- Homepage: ${baseUrl}/
+- Sitemap: ${baseUrl}/sitemap.xml
 
 ## Tools
 
@@ -22,3 +27,9 @@
   licence plate, username, company, job title, credit card (test), slug, color,
   IPv4, IPv6, MAC, coordinates, hash, barcode, boolean, sentence, paragraph
 - Dataset builder (JSON, CSV, SQL export)
+
+## Pages
+
+${LANDING_PAGES.map((page) => `- [${page.title}](${baseUrl}${pagePath(page.path)}): ${page.description}`).join("\n")}
+`
+}
